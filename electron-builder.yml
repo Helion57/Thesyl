@@ -1,0 +1,40 @@
+appId: org.opentube.app
+productName: Opentube
+copyright: Copyright © 2026 Opentube contributors
+directories:
+  buildResources: build
+  output: dist
+files:
+  - out/**
+  - package.json
+  - node_modules/**
+  - "!**/*.{map,md,ts}"
+  - "!src/**"
+asar: false
+asarUnpack:
+  - resources/**
+extraResources:
+  - from: resources/bin
+    to: bin
+    filter: ["**/*"]
+mac:
+  category: public.app-category.video
+  target:
+    - dmg
+  icon: build/icon.png
+  identity: "-"
+  hardenedRuntime: false
+  gatekeeperAssess: false
+  extendInfo:
+    NSMicrophoneUsageDescription: Not used.
+dmg:
+  title: Opentube ${version}
+  artifactName: Opentube-${version}-${arch}.dmg
+  contents:
+    - x: 140
+      y: 190
+    - x: 400
+      y: 190
+      type: link
+      path: /Applications
+npmRebuild: false
