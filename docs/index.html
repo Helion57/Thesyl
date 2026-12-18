@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Opentube — Watch without being watched.</title>
+<meta name="claude:search" content="Marketing site for Opentube, an unofficial private YouTube client for Mac. A dark, bold one-page site with a particle-built play badge hero, scroll-scrubbed text, a horizontal feature track, an interactive app mockup, install steps and a download button. Landing page, product site, app homepage.">
+<meta name="description" content="Opentube is an unofficial, private YouTube client for macOS. Fast, quiet, and yours.">
+<meta name="theme-color" content="#070707">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.classList.add('js');if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('reduce');</script>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="badgeGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff5a6a"/><stop offset=".5" stop-color="#ff3a3a"/><stop offset="1" stop-color="#ff6a35"/>
+    </linearGradient>
+    <symbol id="badge" viewBox="0 0 100 70">
+      <rect width="100" height="70" rx="20" fill="url(#badgeGrad)"/>
+      <path d="M40 20.5q0-4 3.6-2.2l19 11.2q3.4 2 0 4l-19 11.2q-3.6 1.8-3.6-2.2z" transform="translate(0 .5)" fill="#fff"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="grain" aria-hidden="true"></div>
+<div class="cursor" id="cursor" aria-hidden="true"><i></i></div>
+<div class="progress" aria-hidden="true"><b id="progressBar"></b></div>
+
+<header class="bar">
+  <a class="brand" href="#top" aria-label="Opentube home">
+    <svg class="brand-badge"><use href="#badge"/></svg><span>Opentube</span>
+  </a>
+  <p class="bar-note">Unofficial&nbsp;·&nbsp;Private&nbsp;·&nbsp;For&nbsp;Mac</p>
+  <nav>
+    <a href="#features" class="hide-s">Features</a>
+    <a href="#install" class="hide-s">Install</a>
+    <a href="https://github.com/Helion57/opentube" class="hide-s" target="_blank" rel="noopener">GitHub</a>
+    <a href="#tip" class="ghostpill" data-smooth>Donate</a>
+    <a href="#download" class="pill mag" data-dl-link>Download</a>
+  </nav>
+</header>
+
+<button class="mode" id="mode" aria-label="Toggle light and dark mode"><span class="mode-track"><span class="mode-knob"></span></span><span class="mode-label">Mode</span></button>
+<div class="index" aria-hidden="true"><span id="idxNum">/01</span> <span id="idxLabel">Intro</span></div>
+
+<main id="top">
+
+<!-- 01 HERO -->
+<section class="pin" id="hero" data-label="Intro" data-n="1" data-len="1.3">
+  <div class="stage">
+    <div class="glow" id="glow"></div>
+    <canvas id="particles"></canvas>
+    <div class="corner tl"><b>Opentube</b>A private YouTube client<br>for macOS.</div>
+    <div class="corner tr">Fast. Quiet. Yours.<br><span id="heroVersion">MIT licensed</span></div>
+    <h1 class="wordmark" id="wordmark" aria-label="Opentube"></h1>
+    <p class="tagline" id="tagline">Watch without being watched.</p>
+    <div class="corner bl">(Scroll)</div>
+    <div class="corner br">/01</div>
+  </div>
+</section>
+
+<!-- 02 STATEMENT -->
+<section class="pin" id="statement" data-label="Manifesto" data-n="2" data-len="3">
+  <div class="stage center">
+    <p class="mono small label">/02 — The idea</p>
+    <p class="big scrub" id="scrubText">The usual way to watch is to be watched. Opentube is a quieter way in: a private client that keeps your taste on your Mac, loads before you ask, and gets out of your way.</p>
+  </div>
+</section>
+
+<!-- 03 FEATURES -->
+<section class="pin" id="features" data-label="Features" data-n="3" data-len="h">
+  <div class="stage">
+    <div class="feat-head"><p class="mono small">/03 — What it does</p><h2>Everything you wanted.<br>Nothing you didn’t.</h2></div>
+    <div class="track" id="track">
+      <article class="card">
+        <span class="num">01</span>
+        <h3>No ads.<br>No account.</h3>
+        <p>Watch, search and subscribe without signing in to Google. Videos play straight from the stream in Opentube’s own player, so YouTube’s ad player never runs.</p>
+        <div class="viz v-ad"><span>AD</span><i></i></div>
+        <span class="tag mono">No ads · No sign-in</span>
+      </article>
+      <article class="card">
+        <span class="num">02</span>
+        <h3>Instant,<br>before you ask.</h3>
+        <p>Smart caching and prefetching start loading what you’re likely to watch next, so clicks feel like they’re already done.</p>
+        <div class="viz v-load"><i></i><i></i><i></i><i></i></div>
+        <span class="tag mono">Cache · Prefetch</span>
+      </article>
+      <article class="card">
+        <span class="num">03</span>
+        <h3>Peek.<br>With sound.</h3>
+        <p>Hover any thumbnail and a short clip plays right there, audio included. Decide in two seconds, not two clicks.</p>
+        <div class="viz v-eq"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <span class="tag mono">Hover preview</span>
+      </article>
+      <article class="card">
+        <span class="num">04</span>
+        <h3>It learns.<br>Only here.</h3>
+        <p>Your Home feed is ranked on your Mac from your history, likes, searches and subscriptions. Say “Not interested” or “Show less” and it listens. Reset it any time.</p>
+        <div class="viz v-dots" id="vizDots"></div>
+        <span class="tag mono">Local recommender</span>
+      </article>
+      <article class="card">
+        <span class="num">05</span>
+        <h3>Keep it.<br>For good.</h3>
+        <p>Download any video up to 4K, or just the audio as M4A. Bundled yt-dlp and ffmpeg do the work, and yt-dlp updates itself from Settings.</p>
+        <div class="viz v-dl"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M50 14v50M30 46l20 20 20-20"/><path d="M16 84h68"/></svg><i></i></div>
+        <span class="tag mono">Downloads · Up to 4K</span>
+      </article>
+      <article class="card">
+        <span class="num">06</span>
+        <h3>Follow.<br>Without a trace.</h3>
+        <p>Subscriptions come from channel RSS feeds, so they load fast and nobody learns who you follow. Get a notification when something new drops.</p>
+        <div class="viz v-rss"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"><circle cx="22" cy="78" r="5" fill="currentColor"/><path d="M18 50a32 32 0 0 1 32 32M18 22a60 60 0 0 1 60 60"/></svg></div>
+        <span class="tag mono">Subscriptions · Alerts</span>
+      </article>
+      <article class="card">
+        <span class="num">07</span>
+        <h3>Skip the<br>sponsors.</h3>
+        <p>SponsorBlock skips sponsor reads and self-promo, with nine categories you control. Return YouTube Dislike and DeArrow are built in too, and only a short hash of the video ID is ever sent.</p>
+        <div class="viz v-sb"><b></b><b></b><b></b><s></s></div>
+        <span class="tag mono">SponsorBlock · RYD · DeArrow</span>
+      </article>
+      <article class="card">
+        <span class="num">08</span>
+        <h3>Your screen,<br>your rules.</h3>
+        <p>Theater layout, a floating mini player, automatic Picture in Picture when you leave the app, plus chapters, captions, speed control and an audio-only mode.</p>
+        <div class="viz v-pip"><b></b><s></s></div>
+        <span class="tag mono">Theater · Mini · PiP</span>
+      </article>
+      <article class="card">
+        <span class="num">09</span>
+        <h3>Read<br>the room.</h3>
+        <p>Full comments with replies, sorted top or newest, and live chat on streams. Prefer quiet? One switch hides comments and related videos.</p>
+        <div class="viz v-svg"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 18h50a6 6 0 0 1 6 6v26a6 6 0 0 1-6 6H34L20 68V56h-8a6 6 0 0 1-6-6V24a6 6 0 0 1 6-6z"/><path d="M76 40h10a6 6 0 0 1 6 6v22a6 6 0 0 1-6 6h-4v12L68 74H50"/></svg></div>
+        <span class="tag mono">Comments · Live chat</span>
+      </article>
+      <article class="card">
+        <span class="num">10</span>
+        <h3>Blocked?<br>Not for long.</h3>
+        <p>When YouTube throws up a bot check, Opentube quietly retries and tries other sources, so you’re not left staring at an error.</p>
+        <div class="viz v-retry"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M82 50A32 32 0 1 1 72.6 27.4"/><path d="M79.7 34.5L79 21L66.2 33.8Z" fill="currentColor"/></svg></div>
+        <span class="tag mono">Auto-retry · Fallbacks</span>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- 04 SHOWCASE -->
+<section class="pin" id="showcase" data-label="The app" data-n="4" data-len="2.6">
+  <div class="stage center">
+    <p class="mono small label">/04 — The app</p>
+    <h2 class="show-title" id="showTitle"><span>Quiet by design.</span></h2>
+    <div class="scene" id="scene">
+      <div class="win" id="win">
+        <div class="win-bar">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <svg class="win-badge"><use href="#badge"/></svg><b>Opentube</b>
+          <span class="win-search">Search</span>
+        </div>
+        <div class="grid" id="grid">
+          <div class="tile t1" data-p="1"><div class="th"></div><div class="meta"><b>Deep focus, 3 a.m.</b><span>Night Signal · 2.1M views</span></div><div class="prev"><span class="eq"><i></i><i></i><i></i><i></i><i></i></span><em>Preview · sound on</em></div></div>
+          <div class="tile t2" data-p="2"><div class="th"></div><div class="meta"><b>The quiet city</b><span>Slow Cinema · 480K views</span></div><div class="prev"><span class="eq"><i></i><i></i><i></i><i></i><i></i></span><em>Preview · sound on</em></div></div>
+          <div class="tile t3" data-p="3"><div class="th"></div><div class="meta"><b>Synth ruins, live</b><span>Afterglow · 1.3M views</span></div><div class="prev"><span class="eq"><i></i><i></i><i></i><i></i><i></i></span><em>Preview · sound on</em></div></div>
+          <div class="tile t4" data-p="4"><div class="th"></div><div class="meta"><b>Make it from scratch</b><span>Hands On · 92K views</span></div><div class="prev"><span class="eq"><i></i><i></i><i></i><i></i><i></i></span><em>Preview · sound on</em></div></div>
+          <div class="tile t5" data-p="5"><div class="th"></div><div class="meta"><b>Mountains at dawn</b><span>Wander · 3.4M views</span></div><div class="prev"><span class="eq"><i></i><i></i><i></i><i></i><i></i></span><em>Preview · sound on</em></div></div>
+          <div class="tile t6" data-p="6"><div class="th"></div><div class="meta"><b>One take, no edits</b><span>Raw Room · 210K views</span></div><div class="prev"><span class="eq"><i></i><i></i><i></i><i></i><i></i></span><em>Preview · sound on</em></div></div>
+        </div>
+      </div>
+      <p class="caption mono small">Illustrative interface. Hover a tile.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 05 EVERYTHING ELSE -->
+<section class="more" id="more" data-label="And more" data-n="5">
+  <div class="wrap wide">
+    <p class="mono small">/05 — And everything else</p>
+    <h2 class="huge reveal">All the little things<br>that add up.</h2>
+    <div class="cells">
+      <div class="cell reveal" style="--d:0ms"><span class="mono small">Library</span><b>Watch later</b><p>Save it for later.</p></div>
+      <div class="cell reveal" style="--d:70ms"><span class="mono small">Library</span><b>Liked videos</b><p>Your likes stay yours.</p></div>
+      <div class="cell reveal" style="--d:140ms"><span class="mono small">Library</span><b>Playlists</b><p>Make and keep your own.</p></div>
+      <div class="cell reveal" style="--d:210ms"><span class="mono small">Library</span><b>History</b><p>Pause it whenever you like.</p></div>
+      <div class="cell reveal" style="--d:0ms"><span class="mono small">Library</span><b>One local file</b><p>Back it up or move it.</p></div>
+      <div class="cell reveal" style="--d:70ms"><span class="mono small">Library</span><b>Import anything</b><p>Takeout, FreeTube, NewPipe, Invidious, OPML.</p></div>
+      <div class="cell reveal" style="--d:140ms"><span class="mono small">Player</span><b>Chapters</b><p>Jump straight to the good part.</p></div>
+      <div class="cell reveal" style="--d:210ms"><span class="mono small">Player</span><b>Captions</b><p>Auto-show, in your language.</p></div>
+      <div class="cell reveal" style="--d:0ms"><span class="mono small">Player</span><b>Queue</b><p>Line up what’s next.</p></div>
+      <div class="cell reveal" style="--d:70ms"><span class="mono small">Player</span><b>Shorts</b><p>A feed for those, if you want it.</p></div>
+      <div class="cell reveal" style="--d:140ms"><span class="mono small">Player</span><b>Live streams</b><p>With live chat alongside.</p></div>
+      <div class="cell reveal" style="--d:210ms"><span class="mono small">Player</span><b>YouTube shortcuts</b><p>K, J, L, F, T, I, M, C and more.</p></div>
+      <div class="cell reveal" style="--d:0ms"><span class="mono small">Feeds</span><b>Explore</b><p>Trending and categories.</p></div>
+      <div class="cell reveal" style="--d:70ms"><span class="mono small">Feeds</span><b>Hide Shorts</b><p>Gone from your feeds.</p></div>
+      <div class="cell reveal" style="--d:140ms"><span class="mono small">Feeds</span><b>Hide watched</b><p>Only see what’s new to you.</p></div>
+      <div class="cell reveal" style="--d:210ms"><span class="mono small">Feeds</span><b>Block channels</b><p>Right from the menu.</p></div>
+      <div class="cell reveal" style="--d:0ms"><span class="mono small">Feeds</span><b>Hidden keywords</b><p>Mute words in titles.</p></div>
+      <div class="cell reveal" style="--d:70ms"><span class="mono small">Feeds</span><b>Region &amp; language</b><p>Pick what you see.</p></div>
+      <div class="cell reveal" style="--d:140ms"><span class="mono small">Setup</span><b>Light, dark, system</b><p>Follows your Mac.</p></div>
+      <div class="cell reveal" style="--d:210ms"><span class="mono small">Setup</span><b>Proxy support</b><p>Even Tor, if that’s your thing.</p></div>
+      <div class="cell reveal" style="--d:0ms"><span class="mono small">Setup</span><b>Fallback sources</b><p>Including an optional Invidious.</p></div>
+      <div class="cell reveal" style="--d:70ms"><span class="mono small">Setup</span><b>Connection check</b><p>Tests every playback source.</p></div>
+      <div class="cell reveal" style="--d:140ms"><span class="mono small">Setup</span><b>Session memory</b><p>Fewer “are you a bot?” checks.</p></div>
+      <div class="cell reveal" style="--d:210ms"><span class="mono small">Setup</span><b>Open source</b><p>Read it. Build it. Change it.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<section class="marquee" aria-hidden="true">
+  <div class="mrow" id="mrow1"><span>Watch without being watched ✦ Watch without being watched ✦ Watch without being watched ✦ Watch without being watched ✦</span></div>
+  <div class="mrow outline" id="mrow2"><span>Less noise ✦ More video ✦ Less noise ✦ More video ✦ Less noise ✦ More video ✦ Less noise ✦ More video ✦</span></div>
+</section>
+
+<!-- 05 INSTALL -->
+<section class="install" id="install" data-label="Install" data-n="6">
+  <div class="wrap">
+    <p class="mono small">/06 — Install</p>
+    <h2 class="huge reveal">Three steps.<br>Zero App Store.</h2>
+    <ol class="steps">
+      <li class="reveal"><span class="sn">01</span><div><h3>Download</h3><p>Grab the latest <b>.dmg</b> from GitHub Releases and open it. You’ll need a Mac with <b>Apple silicon (M1 or later)</b>.</p></div></li>
+      <li class="reveal"><span class="sn">02</span><div><h3>Drag to Applications</h3><p>Drop Opentube into your Applications folder like any other Mac app.</p></div></li>
+      <li class="reveal"><span class="sn">03</span><div><h3>Right-click → Open</h3><p>The first time only: right-click (or Control-click) Opentube, choose <b>Open</b>, then confirm <b>Open</b> again.</p></div></li>
+    </ol>
+    <p class="req reveal mono small"><b>Requires:</b> macOS on Apple silicon (M1 or later). Intel Macs can build it from source.</p>
+    <div class="note reveal">
+      <h4 class="mono small">Why the extra step?</h4>
+      <p>Opentube is a personal, independent build and isn’t signed with a paid Apple Developer certificate, so macOS asks you to confirm it once. After that it opens normally. If macOS still refuses, open <b>System Settings → Privacy &amp; Security</b> and click <b>Open Anyway</b>, or run this in Terminal:</p>
+      <div class="code"><code id="cmd">xattr -dr com.apple.quarantine /Applications/Opentube.app</code><button id="copy" class="mono small" type="button">Copy</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- 06 DOWNLOAD -->
+<section class="dl" id="download" data-label="Download" data-n="7">
+  <div class="dl-glow"></div>
+  <div class="wrap center">
+    <p class="mono small">/07 — Get it</p>
+    <h2 class="huge reveal">Press play on<br>your own terms.</h2>
+    <a class="bigbtn mag" id="dlBtn" href="https://github.com/Helion57/opentube/releases/latest" target="_blank" rel="noopener">
+      <span id="dlText">Download for macOS</span><small id="dlMeta">Latest release on GitHub</small>
+    </a>
+    <p class="mono small dim">Apple silicon (M1 or later) · Free · MIT licensed · <a href="https://github.com/Helion57/opentube" target="_blank" rel="noopener">View the code</a></p>
+    <div class="tip reveal" id="tip">
+      <p class="tip-h">Free forever. Tips welcome.</p>
+      <p class="tip-p">Opentube is made by one person and costs nothing. If it saved you a few annoying clicks, you can say thanks in Bitcoin. No pressure, nothing is locked.</p>
+      <div class="tip-grid">
+        <div class="qr-wrap"><svg class="qr" viewBox="-4 -4 37 37" role="img" aria-label="QR code for the Bitcoin address" shape-rendering="crispEdges"><rect x="-4" y="-4" width="37" height="37" rx="3" fill="#fff"/><path fill="#0b0b0b" d="M0 0h7v1h-7zM9 0h1v1h-1zM11 0h2v1h-2zM16 0h1v1h-1zM19 0h2v1h-2zM22 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM9 1h4v1h-4zM14 1h2v1h-2zM17 1h1v1h-1zM20 1h1v1h-1zM22 1h1v1h-1zM28 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM8 2h2v1h-2zM11 2h2v1h-2zM22 2h1v1h-1zM24 2h3v1h-3zM28 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h1v1h-1zM11 3h7v1h-7zM20 3h1v1h-1zM22 3h1v1h-1zM24 3h3v1h-3zM28 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM8 4h1v1h-1zM11 4h2v1h-2zM14 4h1v1h-1zM16 4h2v1h-2zM19 4h2v1h-2zM22 4h1v1h-1zM24 4h3v1h-3zM28 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h2v1h-2zM11 5h2v1h-2zM15 5h1v1h-1zM17 5h2v1h-2zM22 5h1v1h-1zM28 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h7v1h-7zM8 7h3v1h-3zM12 7h1v1h-1zM14 7h3v1h-3zM18 7h2v1h-2zM0 8h1v1h-1zM2 8h5v1h-5zM9 8h1v1h-1zM12 8h2v1h-2zM15 8h1v1h-1zM17 8h1v1h-1zM20 8h1v1h-1zM22 8h5v1h-5zM2 9h4v1h-4zM7 9h1v1h-1zM10 9h3v1h-3zM14 9h1v1h-1zM16 9h9v1h-9zM28 9h1v1h-1zM0 10h1v1h-1zM3 10h1v1h-1zM6 10h1v1h-1zM9 10h1v1h-1zM11 10h1v1h-1zM14 10h2v1h-2zM17 10h2v1h-2zM21 10h2v1h-2zM24 10h2v1h-2zM1 11h1v1h-1zM3 11h1v1h-1zM8 11h1v1h-1zM12 11h1v1h-1zM16 11h1v1h-1zM18 11h8v1h-8zM0 12h3v1h-3zM5 12h2v1h-2zM8 12h1v1h-1zM11 12h1v1h-1zM13 12h1v1h-1zM15 12h1v1h-1zM17 12h1v1h-1zM23 12h1v1h-1zM25 12h3v1h-3zM0 13h2v1h-2zM7 13h3v1h-3zM11 13h1v1h-1zM14 13h1v1h-1zM16 13h1v1h-1zM19 13h4v1h-4zM24 13h2v1h-2zM28 13h1v1h-1zM2 14h1v1h-1zM6 14h3v1h-3zM10 14h2v1h-2zM14 14h4v1h-4zM20 14h3v1h-3zM24 14h1v1h-1zM27 14h1v1h-1zM2 15h1v1h-1zM4 15h1v1h-1zM7 15h1v1h-1zM11 15h2v1h-2zM14 15h1v1h-1zM16 15h1v1h-1zM18 15h2v1h-2zM22 15h1v1h-1zM24 15h2v1h-2zM28 15h1v1h-1zM1 16h1v1h-1zM3 16h1v1h-1zM6 16h2v1h-2zM9 16h1v1h-1zM12 16h7v1h-7zM23 16h1v1h-1zM25 16h3v1h-3zM0 17h1v1h-1zM3 17h1v1h-1zM5 17h1v1h-1zM7 17h2v1h-2zM12 17h2v1h-2zM19 17h6v1h-6zM27 17h2v1h-2zM0 18h1v1h-1zM3 18h4v1h-4zM8 18h2v1h-2zM15 18h4v1h-4zM20 18h1v1h-1zM22 18h2v1h-2zM26 18h1v1h-1zM0 19h1v1h-1zM2 19h3v1h-3zM10 19h3v1h-3zM15 19h2v1h-2zM18 19h5v1h-5zM25 19h1v1h-1zM27 19h2v1h-2zM0 20h1v1h-1zM3 20h2v1h-2zM6 20h4v1h-4zM12 20h4v1h-4zM17 20h1v1h-1zM20 20h8v1h-8zM8 21h4v1h-4zM16 21h2v1h-2zM20 21h1v1h-1zM24 21h2v1h-2zM27 21h2v1h-2zM0 22h7v1h-7zM9 22h1v1h-1zM12 22h2v1h-2zM15 22h1v1h-1zM17 22h4v1h-4zM22 22h1v1h-1zM24 22h1v1h-1zM26 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM8 23h5v1h-5zM14 23h3v1h-3zM18 23h3v1h-3zM24 23h1v1h-1zM27 23h2v1h-2zM0 24h1v1h-1zM2 24h3v1h-3zM6 24h1v1h-1zM8 24h2v1h-2zM11 24h2v1h-2zM15 24h1v1h-1zM17 24h1v1h-1zM20 24h9v1h-9zM0 25h1v1h-1zM2 25h3v1h-3zM6 25h1v1h-1zM8 25h5v1h-5zM16 25h3v1h-3zM27 25h2v1h-2zM0 26h1v1h-1zM2 26h3v1h-3zM6 26h1v1h-1zM8 26h1v1h-1zM10 26h2v1h-2zM13 26h1v1h-1zM15 26h1v1h-1zM18 26h1v1h-1zM20 26h1v1h-1zM22 26h3v1h-3zM27 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM10 27h1v1h-1zM13 27h1v1h-1zM18 27h5v1h-5zM24 27h2v1h-2zM27 27h1v1h-1zM0 28h7v1h-7zM8 28h1v1h-1zM10 28h3v1h-3zM15 28h4v1h-4zM21 28h1v1h-1zM24 28h3v1h-3z"/></svg></div>
+        <div class="tip-side">
+          <span class="mono small dim">Bitcoin address</span>
+          <code class="addr" id="btcAddr">bc1qtrv0pkp4jknx8gcfrqwzjv2zh2de7fdrdq45hc</code>
+          <div class="tip-actions">
+            <button class="tipbtn mag" id="copyAddr" type="button"><span id="copyAddrText">Copy address</span></button>
+            <a class="tiplink mono small" id="btcLink" href="bitcoin:bc1qtrv0pkp4jknx8gcfrqwzjv2zh2de7fdrdq45hc">Open in wallet ↗</a>
+          </div>
+          <p class="mono small dim">Optional · Thank you</p>
+        </div>
+      </div>
+      <p class="tip-fine mono small dim">An address is public: anyone can see its balance and history on a block explorer.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="foot-brand"><svg class="brand-badge"><use href="#badge"/></svg><span>Opentube</span></div>
+  <p>Opentube is free, open-source software released under the MIT licence. It is an unofficial, independent project. It is not affiliated with, endorsed by, or sponsored by YouTube or Google. YouTube is a trademark of Google LLC.</p>
+  <p class="mono small">MIT licensed<br><a href="#top">Back to top ↑</a></p>
+</footer>
+
+<script src="main.js"></script>
+</body>
+</html>

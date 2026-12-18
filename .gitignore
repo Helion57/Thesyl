@@ -1,0 +1,17 @@
+# dependencies
+node_modules/
+
+# build output
+out/
+dist/
+*.tsbuildinfo
+
+# bundled helper binaries (downloaded by `npm run fetch-tools`)
+resources/bin/
+
+# misc
+*.part
+*.log
+.DS_Store
+.env
+.env.*
