@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Opentube is unofficial
+    url: https://github.com/Helion57/opentube#readme
+    about: Opentube is an independent project, not affiliated with YouTube or Google. Please don't contact YouTube about problems with Opentube.
