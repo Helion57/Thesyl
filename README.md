@@ -79,6 +79,10 @@ npm run smoke       # live check of every YouTube feature (search, video, commen
 
 Built with Electron, Vue and TypeScript. Inspired by [FreeTube](https://github.com/FreeTubeApp/FreeTube) and [NewPipe](https://github.com/TeamNewPipe/NewPipe).
 
+## Feedback
+
+Found a bug or have an idea? [Open an issue](https://github.com/Helion57/opentube/issues/new/choose). Please leave out personal information from screenshots and logs.
+
 ## Support
 
 Opentube is free and always will be. If you'd like to leave a tip, you can send Bitcoin:
