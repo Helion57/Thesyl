@@ -1,4 +1,4 @@
-// Local, private recommendations. Nothing leaves this Mac and no Google account is involved.
+// Local, private recommendations. Nothing leaves this computer and no Google account is involved.
 //
 // What it learns from (all of it already stored locally):
 //   - watch history, weighted by recency and by how much of each video you actually watched

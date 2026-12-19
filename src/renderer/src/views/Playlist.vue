@@ -58,13 +58,13 @@ async function load(): Promise<void> {
   if (!id.value) return
   if (!lib.playlists.length) await lib.reloadPlaylists()
   if (local.value) {
-    document.title = `${local.value.name} - Opentube`
+    document.title = `${local.value.name} - Thesyl`
     return
   }
   loading.value = true
   try {
     remote.value = await api.playlist(id.value)
-    document.title = `${remote.value.title} - Opentube`
+    document.title = `${remote.value.title} - Thesyl`
   } catch (e) {
     error.value = e instanceof Error ? e.message : String(e)
   } finally {

@@ -6,7 +6,7 @@ import { Readable } from 'node:stream'
 import { createGunzip } from 'node:zlib'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { arch } from 'node:process'
+import { arch, platform } from 'node:process'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const bin = join(root, 'resources', 'bin')
@@ -29,21 +29,25 @@ function have(p) {
   return !force && existsSync(p) && statSync(p).size > 100_000
 }
 
-const ytdlp = join(bin, 'yt-dlp')
+const isWin = platform === 'win32'
+const isLinux = platform === 'linux'
+const exe = isWin ? '.exe' : ''
+const ytdlpAsset = isWin ? 'yt-dlp.exe' : isLinux ? (arch === 'arm64' ? 'yt-dlp_linux_aarch64' : 'yt-dlp_linux') : 'yt-dlp_macos'
+const ytdlp = join(bin, 'yt-dlp' + exe)
 if (have(ytdlp)) console.log('yt-dlp: already present')
 else {
-  console.log('yt-dlp: downloading the macOS build...')
-  await download('https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp_macos', ytdlp)
+  console.log(`yt-dlp: downloading ${ytdlpAsset}...`)
+  await download('https://github.com/yt-dlp/yt-dlp/releases/latest/download/' + ytdlpAsset, ytdlp)
   console.log('yt-dlp: done')
 }
 
-const ffmpeg = join(bin, 'ffmpeg')
+const ffmpeg = join(bin, 'ffmpeg' + exe)
 if (have(ffmpeg)) console.log('ffmpeg: already present')
 else {
   const a = arch === 'arm64' ? 'arm64' : 'x64'
   try {
     console.log(`ffmpeg: downloading static build for ${a}...`)
-    await download(`https://github.com/eugeneware/ffmpeg-static/releases/download/b6.0/ffmpeg-darwin-${a}.gz`, ffmpeg, { gunzip: true })
+    await download(`https://github.com/eugeneware/ffmpeg-static/releases/download/b6.0/ffmpeg-${isWin ? 'win32' : isLinux ? 'linux' : 'darwin'}-${a}.gz`, ffmpeg, { gunzip: true })
     console.log('ffmpeg: done')
   } catch (e) {
     rmSync(ffmpeg + '.part', { force: true })

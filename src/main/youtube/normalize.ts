@@ -1,4 +1,4 @@
-// Turns youtubei.js parser nodes into Opentube's plain data types.
+// Turns youtubei.js parser nodes into Thesyl's plain data types.
 // YouTube renames and reshapes these structures often, so every accessor here is
 // defensive: an unknown shape yields `null` instead of throwing.
 import type { ChannelItem, ChannelRef, FeedItem, PlaylistItem, VideoItem } from '@shared/types'

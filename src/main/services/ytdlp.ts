@@ -5,7 +5,7 @@
 // Deno if installed, otherwise at Electron's own Node runtime.
 import { spawn } from 'node:child_process'
 import { existsSync, copyFileSync, chmodSync, mkdirSync, statSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, delimiter } from 'node:path'
 import type { StreamSource } from '@shared/types'
 import { log } from '../log'
 
@@ -20,7 +20,8 @@ let cfg: ToolConfig = {}
 let ytdlpPath: string | null | undefined
 let ffmpegPath: string | null | undefined
 
-const SEARCH_PATHS = ['/opt/homebrew/bin', '/usr/local/bin', '/usr/bin']
+const EXE = process.platform === 'win32' ? '.exe' : ''
+const SEARCH_PATHS = process.platform === 'win32' ? [] : ['/opt/homebrew/bin', '/usr/local/bin', '/usr/bin']
 
 export function configureTools(c: ToolConfig): void {
   cfg = { ...cfg, ...c }
@@ -29,9 +30,9 @@ export function configureTools(c: ToolConfig): void {
 }
 
 function findOnPath(name: string): string | null {
-  const dirs = [...(process.env.PATH ?? '').split(':'), ...SEARCH_PATHS]
+  const dirs = [...(process.env.PATH ?? '').split(delimiter), ...SEARCH_PATHS]
   for (const d of dirs) {
-    const p = join(d, name)
+    const p = join(d, name + EXE)
     if (d && existsSync(p)) return p
   }
   return null
@@ -40,11 +41,11 @@ function findOnPath(name: string): string | null {
 export function getYtdlp(): string | null {
   if (ytdlpPath !== undefined) return ytdlpPath
   ytdlpPath = null
-  const bundled = cfg.resourcesBin ? join(cfg.resourcesBin, 'yt-dlp') : null
+  const bundled = cfg.resourcesBin ? join(cfg.resourcesBin, 'yt-dlp' + EXE) : null
   if (bundled && existsSync(bundled) && cfg.dataDir) {
     // Writable copy, so `yt-dlp -U` works.
     const dir = join(cfg.dataDir, 'bin')
-    const target = join(dir, 'yt-dlp')
+    const target = join(dir, 'yt-dlp' + EXE)
     try {
       mkdirSync(dir, { recursive: true })
       if (!existsSync(target) || statSync(target).size === 0) {
@@ -65,7 +66,7 @@ export function getYtdlp(): string | null {
 
 export function getFfmpeg(): string | null {
   if (ffmpegPath !== undefined) return ffmpegPath
-  const bundled = cfg.resourcesBin ? join(cfg.resourcesBin, 'ffmpeg') : null
+  const bundled = cfg.resourcesBin ? join(cfg.resourcesBin, 'ffmpeg' + EXE) : null
   ffmpegPath = bundled && existsSync(bundled) ? bundled : findOnPath('ffmpeg')
   return ffmpegPath
 }

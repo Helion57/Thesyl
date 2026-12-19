@@ -15,7 +15,7 @@ const list = computed(() => {
   return sort.value === 'az' ? [...out].sort((a, b) => a.name.localeCompare(b.name)) : [...out].sort((a, b) => b.addedAt - a.addedAt)
 })
 
-onMounted(() => (document.title = 'All subscriptions - Opentube'))
+onMounted(() => (document.title = 'All subscriptions - Thesyl'))
 </script>
 
 <template>

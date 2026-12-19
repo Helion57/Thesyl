@@ -15,7 +15,7 @@
       <rect width="150" height="106" rx="30" fill="url(#ot-gloss)" />
       <polygon class="tri" points="61,31 61,75 101,53" fill="#fff" stroke="#fff" stroke-width="12" stroke-linejoin="round" />
     </svg>
-    <span class="word">Opentube</span>
+    <span class="word">Thesyl</span>
   </span>
 </template>
 
