@@ -16,7 +16,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: macos-14
+          - os: macos-latest
             script: dist
             files: dist/*.dmg
           - os: windows-latest
@@ -40,10 +40,15 @@ jobs:
         with:
           name: thesyl-${{ matrix.os }}
           path: ${{ matrix.files }}
+      - name: Read version
+        id: ver
+        shell: bash
+        run: echo "v=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
       - name: Attach to release
-        if: startsWith(github.ref, 'refs/tags/v')
+        # Runs for tags and for manual runs; manual runs attach to the release of package.json's version.
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: v${{ steps.ver.outputs.v }}
           files: ${{ matrix.files }}
           generate_release_notes: true
           prerelease: false
