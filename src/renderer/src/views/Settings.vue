@@ -146,7 +146,7 @@ async function doReset(): Promise<void> {
   await api.resetAll()
   await lib.load()
   confirmReset.value = false
-  ui.toast('Opentube data cleared')
+  ui.toast('Thesyl data cleared')
 }
 
 function jump(id: string): void {
@@ -155,7 +155,7 @@ function jump(id: string): void {
 }
 
 onMounted(async () => {
-  document.title = 'Settings - Opentube'
+  document.title = 'Settings - Thesyl'
   info.value = await api.appInfo()
   const h = route.hash.replace('#', '')
   if (h) {
@@ -179,7 +179,7 @@ onMounted(async () => {
       <section id="s-general">
         <h2>General</h2>
         <div class="row">
-          <div class="label">Appearance<small>Follow macOS or pick one</small></div>
+          <div class="label">Appearance<small>Follow your system or pick one</small></div>
           <div class="seg">
             <button :class="{ on: settings.s.theme === 'system' }" @click="set('theme', 'system')">System</button>
             <button :class="{ on: settings.s.theme === 'dark' }" @click="set('theme', 'dark')">Dark</button>
@@ -314,7 +314,7 @@ onMounted(async () => {
           <span class="switch" :class="{ on: settings.s.hideRelated }" />
         </button>
         <button class="row toggle" @click="set('notifyNewVideos', !settings.s.notifyNewVideos)">
-          <div class="label">Notify me about new videos<small>Checks your subscriptions every 30 minutes while Opentube is open</small></div>
+          <div class="label">Notify me about new videos<small>Checks your subscriptions every 30 minutes while Thesyl is open</small></div>
           <span class="switch" :class="{ on: settings.s.notifyNewVideos }" />
         </button>
         <div class="block">
@@ -344,7 +344,7 @@ onMounted(async () => {
 
       <section id="s-privacy">
         <h2>Privacy and history</h2>
-        <p class="intro">Opentube has no account and sends no analytics. Your subscriptions, history and playlists are stored only in a file on this Mac.</p>
+        <p class="intro">Thesyl has no account and sends no analytics. Your subscriptions, history and playlists are stored only in a file on this computer.</p>
         <button class="row toggle" @click="set('historyPaused', !settings.s.historyPaused)">
           <div class="label">Pause watch history</div>
           <span class="switch" :class="{ on: settings.s.historyPaused }" />
@@ -374,7 +374,7 @@ onMounted(async () => {
           <button class="btn" :disabled="updating" @click="doUpdateYtdlp"><Icon name="refresh" :size="20" :class="{ spin: updating }" /> {{ updating ? 'Updating...' : 'Update yt-dlp' }}</button>
         </div>
         <div class="row">
-          <div class="label">ffmpeg<small>{{ info?.ffmpeg ? 'Found. Downloads can be merged into a single high quality file.' : 'Not found. Downloads are limited to 720p single files. Install with: brew install ffmpeg' }}</small></div>
+          <div class="label">ffmpeg<small>{{ info?.ffmpeg ? 'Found. Downloads can be merged into a single high quality file.' : 'Not found. Downloads are limited to 720p single files. On Mac: brew install ffmpeg' }}</small></div>
           <Icon :name="info?.ffmpeg ? 'checkCircle' : 'info'" />
         </div>
       </section>
@@ -382,7 +382,7 @@ onMounted(async () => {
       <section id="s-network">
         <h2>Connection</h2>
         <div class="row">
-          <div class="label">Proxy<small>For example socks5://127.0.0.1:9050 for Tor, or http://host:port. Empty uses your Mac's settings.</small></div>
+          <div class="label">Proxy<small>For example socks5://127.0.0.1:9050 for Tor, or http://host:port. Empty uses your system's settings.</small></div>
           <input class="input wide" :value="settings.s.proxy" placeholder="No proxy" @change="set('proxy', ($event.target as HTMLInputElement).value.trim())" />
         </div>
         <div class="row">
@@ -414,14 +414,14 @@ onMounted(async () => {
       <section id="s-data">
         <h2>Import and backup</h2>
         <p class="intro">
-          Bring your subscriptions, history and playlists from Google Takeout, FreeTube, NewPipe, Invidious, an OPML file or an Opentube backup. Importing adds to what you have; it never deletes anything.
+          Bring your subscriptions, history and playlists from Google Takeout, FreeTube, NewPipe, Invidious, an OPML file or a Thesyl backup. Importing adds to what you have; it never deletes anything.
         </p>
         <div class="row">
           <div class="label">Import<small>{{ lib.subscriptions.length }} subscriptions and {{ lib.playlists.length }} playlists right now</small></div>
           <button class="btn primary" :disabled="importing" @click="doImport"><Icon name="upload" :size="20" /> {{ importing ? 'Importing...' : 'Choose file' }}</button>
         </div>
         <div class="row">
-          <div class="label">Export backup<small>One JSON file with everything. FreeTube and Opentube can both read it.</small></div>
+          <div class="label">Export backup<small>One JSON file with everything. FreeTube and Thesyl can both read it.</small></div>
           <button class="btn" @click="doExport"><Icon name="download" :size="20" /> Export</button>
         </div>
         <div class="row">
@@ -432,7 +432,7 @@ onMounted(async () => {
 
       <section id="s-interests">
         <h2>Recommendations</h2>
-        <p class="muted small">Your feed is ranked on this Mac from your history, likes, searches and subscriptions. Nothing is sent anywhere.</p>
+        <p class="muted small">Your feed is ranked on this computer from your history, likes, searches and subscriptions. Nothing is sent anywhere.</p>
         <div v-if="interests?.topics.length" class="row">
           <div class="label">
             What it thinks you like
@@ -457,8 +457,8 @@ onMounted(async () => {
         <div class="about">
           <div class="app-icon"><Icon name="play" :size="36" /></div>
           <div>
-            <b>Opentube {{ info?.version }}</b>
-            <div class="muted small">A private YouTube client for macOS. No Google account, no ads, no tracking.</div>
+            <b>Thesyl {{ info?.version }}</b>
+            <div class="muted small">A private YouTube client for Mac, Windows and Linux. No Google account, no ads, no tracking.</div>
             <div class="muted small">Data folder: {{ info?.dataDir }}</div>
           </div>
         </div>
@@ -468,7 +468,7 @@ onMounted(async () => {
       </section>
     </div>
 
-    <Modal v-if="confirmReset" title="Clear all Opentube data?" :width="440" @close="confirmReset = false">
+    <Modal v-if="confirmReset" title="Clear all Thesyl data?" :width="440" @close="confirmReset = false">
       <p class="muted">This removes your {{ lib.subscriptions.length }} subscriptions, your watch history and all playlists. Export a backup first if you might want them back.</p>
       <div class="modal-btns">
         <button class="btn" @click="confirmReset = false">Cancel</button>

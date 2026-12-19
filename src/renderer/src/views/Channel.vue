@@ -38,7 +38,7 @@ async function loadChannel(): Promise<void> {
   items.value = []
   try {
     ch.value = await api.channel(id.value)
-    document.title = `${ch.value.name} - Opentube`
+    document.title = `${ch.value.name} - Thesyl`
     if (ch.value.id !== id.value) router.replace(`/channel/${ch.value.id}${route.params.tab ? '/' + route.params.tab : ''}`)
     else loadTab()
   } catch (e) {

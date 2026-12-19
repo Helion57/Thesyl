@@ -90,7 +90,7 @@ onMounted(() => {
   load()
 })
 onActivated(() => {
-  document.title = 'Subscriptions - Opentube'
+  document.title = 'Subscriptions - Thesyl'
   if (updatedAt.value && Date.now() - updatedAt.value > 10 * 60 * 1000) load()
   else if (!items.value.length && lib.subscriptions.length && !loading.value) load()
 })
@@ -101,7 +101,7 @@ onActivated(() => {
     <div v-if="!lib.subscriptions.length" class="empty big">
       <Icon name="subscriptions" :size="96" />
       <h2>Don't miss new videos</h2>
-      <p>Subscribe to channels and their newest videos show up here. Nothing is sent to Google: Opentube keeps your subscriptions on this Mac.</p>
+      <p>Subscribe to channels and their newest videos show up here. Nothing is sent to Google: Thesyl keeps your subscriptions on this computer.</p>
       <div class="empty-btns">
         <RouterLink to="/" class="btn primary">Find channels</RouterLink>
         <RouterLink to="/settings#data" class="btn">Import from YouTube, FreeTube or NewPipe</RouterLink>

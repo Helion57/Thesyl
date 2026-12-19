@@ -89,7 +89,7 @@ function onScroll(e: Event): void {
 
 let bound = false
 onActivated(() => {
-  document.title = 'Watch history - Opentube'
+  document.title = 'Watch history - Thesyl'
   if (!bound) {
     document.getElementById('main-scroll')?.addEventListener('scroll', onScroll, { passive: true })
     bound = true
@@ -150,7 +150,7 @@ onActivated(() => {
         <span class="switch" :class="{ on: settings.s.searchHistory }" />
         Remember searches
       </button>
-      <p class="note">History stays on this Mac and is only used for your resume points and Home recommendations.</p>
+      <p class="note">History stays on this computer and is only used for your resume points and Home recommendations.</p>
     </aside>
 
     <Modal v-if="confirmClear" title="Clear watch history?" :width="420" @close="confirmClear = false">

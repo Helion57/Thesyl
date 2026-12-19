@@ -1,5 +1,5 @@
 // Import from YouTube (Google Takeout), FreeTube, NewPipe, Invidious, OPML,
-// and Opentube's own backups. Export writes a full Opentube backup.
+// and Thesyl's own backups (old Opentube backups too). Export writes a full Thesyl backup.
 import { readFileSync } from 'node:fs'
 import type { HistoryEntry, LocalPlaylist, VideoItem } from '@shared/types'
 import { store, type Data } from './store'
@@ -129,7 +129,7 @@ export function importText(text: string, fileName: string): ImportResult {
   // JSON formats
   else {
     const o = JSON.parse(trimmed)
-    if (o?.app === 'opentube') {
+    if (o?.app === 'thesyl' || o?.app === 'opentube') {
       restoreBackup(o.data as Data, res)
     } else if (Array.isArray(o?.subscriptions) && o.subscriptions.length && typeof o.subscriptions[0] === 'object') {
       // NewPipe
@@ -211,5 +211,5 @@ export function importFile(path: string): ImportResult {
 
 export function backupJson(): string {
   const { feedCache: _f, recPool: _r, downloads: _d, ...rest } = store.data
-  return JSON.stringify({ app: 'opentube', exportedAt: new Date().toISOString(), data: rest }, null, 1)
+  return JSON.stringify({ app: 'thesyl', exportedAt: new Date().toISOString(), data: rest }, null, 1)
 }

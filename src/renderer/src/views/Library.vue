@@ -51,7 +51,7 @@ const playlistCards = computed<PlaylistItem[]>(() => [
 const doneDownloads = computed(() => ui.downloads.filter((d) => d.status === 'done').length)
 
 onActivated(async () => {
-  document.title = 'You - Opentube'
+  document.title = 'You - Thesyl'
   history.value = (await api.history()).slice(0, 100)
   lib.reloadPlaylists()
 })
@@ -64,7 +64,7 @@ onActivated(async () => {
       <div>
         <h1>You</h1>
         <div class="muted">
-          Private profile on this Mac • {{ lib.subscriptions.length }} subscriptions • {{ lib.playlists.length }} playlists
+          Private profile on this computer • {{ lib.subscriptions.length }} subscriptions • {{ lib.playlists.length }} playlists
         </div>
         <div class="me-btns">
           <RouterLink to="/settings" class="chip"><Icon name="settings" :size="18" /> Settings</RouterLink>

@@ -29,7 +29,7 @@ import { log } from './log'
 type Emit = <K extends keyof OpentubeEvents>(event: K, payload: OpentubeEvents[K]) => void
 
 export function defaultDownloadDir(): string {
-  return join(app.getPath('downloads'), 'Opentube')
+  return join(app.getPath('downloads'), 'Thesyl')
 }
 
 function downloadDir(): string {
@@ -368,7 +368,7 @@ export function createHandlers(emit: Emit): OpentubeApi {
       const win = BrowserWindow.getFocusedWindow()
       const r = await dialog.showOpenDialog(win!, {
         title: 'Import subscriptions, history or playlists',
-        message: 'YouTube Takeout (.csv/.json), FreeTube (.db), NewPipe (.json), Invidious (.json), OPML, or an Opentube backup',
+        message: 'YouTube Takeout (.csv/.json), FreeTube (.db), NewPipe (.json), Invidious (.json), OPML, or a Thesyl backup',
         properties: ['openFile'],
         filters: [{ name: 'Supported files', extensions: ['json', 'csv', 'db', 'opml', 'xml', 'txt'] }]
       })
@@ -378,8 +378,8 @@ export function createHandlers(emit: Emit): OpentubeApi {
     exportBackup: async () => {
       const win = BrowserWindow.getFocusedWindow()
       const r = await dialog.showSaveDialog(win!, {
-        title: 'Export Opentube backup',
-        defaultPath: join(app.getPath('documents'), `opentube-backup-${new Date().toISOString().slice(0, 10)}.json`)
+        title: 'Export Thesyl backup',
+        defaultPath: join(app.getPath('documents'), `thesyl-backup-${new Date().toISOString().slice(0, 10)}.json`)
       })
       if (r.canceled || !r.filePath) return null
       writeFileSync(r.filePath, backupJson())

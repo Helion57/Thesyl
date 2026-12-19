@@ -81,7 +81,7 @@ async function start(): Promise<void> {
     .then((d) => {
       if (seq !== loadSeq) return
       details.value = d
-      document.title = `${d.title} - Opentube`
+      document.title = `${d.title} - Thesyl`
       const related = d.related.filter((r): r is VideoItem => r.type === 'video' && (!!r.isShort || (r.durationSec ?? 999) <= 180))
       appendQueue(related.map((r) => ({ ...r, isShort: true })))
     })
