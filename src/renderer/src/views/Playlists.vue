@@ -61,7 +61,7 @@ async function create(): Promise<void> {
 }
 
 onMounted(() => {
-  document.title = 'Playlists - Opentube'
+  document.title = 'Playlists - Thesyl'
   lib.load()
 })
 </script>

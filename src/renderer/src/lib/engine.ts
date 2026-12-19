@@ -1,4 +1,4 @@
-// Thin wrapper around Shaka Player that knows how to play Opentube's StreamSources.
+// Thin wrapper around Shaka Player that knows how to play Thesyl's StreamSources.
 import shaka from 'shaka-player/dist/shaka-player.compiled.js'
 import type { StreamSource } from '@shared/types'
 
@@ -73,7 +73,7 @@ export class Engine {
       },
       abr: { enabled: true, defaultBandwidthEstimate: 8_000_000, switchInterval: 4 },
       manifest: { retryParameters: { maxAttempts: 3 } },
-      // Let MediaCapabilities pick codecs this Mac decodes smoothly (VP9/AV1 unlock 1440p and 4K).
+      // Let MediaCapabilities pick codecs this computer decodes smoothly (VP9/AV1 unlock 1440p and 4K).
       preferredDecodingAttributes: ['smooth', 'powerEfficient']
     })
     const net = this.player.getNetworkingEngine()

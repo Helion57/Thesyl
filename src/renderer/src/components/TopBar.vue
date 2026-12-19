@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const isMac = /Mac/.test(navigator.userAgent)
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import Icon from './Icon.vue'
@@ -121,9 +122,9 @@ onMounted(() => {
 <template>
   <header class="topbar drag" :class="{ fullscreen: ui.fullscreen }">
     <div class="left">
-      <div class="traffic" />
+      <div v-if="isMac" class="traffic" />
       <button class="icon-btn no-drag" title="Menu" @click="toggleGuide"><Icon name="menu" /></button>
-      <RouterLink to="/" class="no-drag logo-link" title="Opentube Home"><Logo /></RouterLink>
+      <RouterLink to="/" class="no-drag logo-link" title="Thesyl Home"><Logo /></RouterLink>
       <div class="nav no-drag">
         <button class="icon-btn small" title="Back (⌘[)" @click="router.back()"><Icon name="chevronLeft" :size="22" /></button>
         <button class="icon-btn small" title="Forward (⌘])" @click="router.forward()"><Icon name="chevronRight" :size="22" /></button>
@@ -178,7 +179,7 @@ onMounted(() => {
             New from your subscriptions
             <button class="btn small ghost" @click="ui.newVideos = []">Clear</button>
           </div>
-          <div v-if="!ui.newVideos.length" class="muted pad">Nothing new yet. Opentube checks every 30 minutes.</div>
+          <div v-if="!ui.newVideos.length" class="muted pad">Nothing new yet. Thesyl checks every 30 minutes.</div>
           <RouterLink
             v-for="v in ui.newVideos"
             :key="v.id"

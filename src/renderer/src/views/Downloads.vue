@@ -34,7 +34,7 @@ async function remove(d: DownloadEntry, deleteFile: boolean): Promise<void> {
 function menu(e: MouseEvent, d: DownloadEntry): void {
   const items: MenuItem[] = []
   if (d.status === 'done') {
-    items.push({ label: 'Show in Finder', icon: 'folder', run: () => api.revealDownload(d.id) })
+    items.push({ label: 'Show in folder', icon: 'folder', run: () => api.revealDownload(d.id) })
     items.push({ label: 'Watch online instead', icon: 'openNew', run: () => window.location.assign(`#/watch?v=${d.video.id}`) })
   }
   if (d.status === 'error' || d.status === 'cancelled')
@@ -45,7 +45,7 @@ function menu(e: MouseEvent, d: DownloadEntry): void {
 }
 
 onMounted(async () => {
-  document.title = 'Downloads - Opentube'
+  document.title = 'Downloads - Thesyl'
   ui.loadDownloads()
   info.value = await api.appInfo()
 })

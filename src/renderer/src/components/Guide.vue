@@ -111,7 +111,7 @@ function active(to: string): boolean {
       </RouterLink>
     </section>
     <footer>
-      Opentube is a private YouTube client. No account, no tracking. Everything you do stays on this Mac.
+      Thesyl is a private YouTube client. No account, no tracking. Everything you do stays on this computer.
     </footer>
   </nav>
 </template>

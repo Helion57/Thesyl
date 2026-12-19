@@ -1,5 +1,6 @@
 import { app, BrowserWindow, ipcMain, Menu, Notification, protocol, session, shell } from 'electron'
 import { join } from 'node:path'
+import { existsSync } from 'node:fs'
 import { createReadStream } from 'node:fs'
 import { stat } from 'node:fs/promises'
 import { Readable } from 'node:stream'
@@ -15,9 +16,14 @@ import { subscriptionFeed } from './youtube/api'
 import { applyProxy, NET_PARTITION } from './proxy'
 import { log } from './log'
 
-app.setName('Opentube')
+app.setName('Thesyl')
+// Thesyl was called Opentube. Keep using the old data folder so nobody loses subscriptions or history.
+{
+  const legacy = join(app.getPath('appData'), 'Opentube')
+  if (existsSync(legacy) && !existsSync(join(app.getPath('appData'), 'Thesyl'))) app.setPath('userData', legacy)
+}
 // Lets a test instance run beside the real app without touching its data.
-if (process.env.OPENTUBE_USER_DATA) app.setPath('userData', process.env.OPENTUBE_USER_DATA)
+if ((process.env.THESYL_USER_DATA ?? process.env.OPENTUBE_USER_DATA)) app.setPath('userData', (process.env.THESYL_USER_DATA ?? process.env.OPENTUBE_USER_DATA) as string)
 
 protocol.registerSchemesAsPrivileged([
   { scheme: 'ot-media', privileges: { standard: true, secure: true, stream: true, supportFetchAPI: true, corsEnabled: true } }
@@ -64,9 +70,10 @@ function createWindow(): void {
     minWidth: 760,
     minHeight: 520,
     show: false,
-    title: 'Opentube',
-    titleBarStyle: 'hiddenInset',
-    trafficLightPosition: { x: 16, y: 20 },
+    title: 'Thesyl',
+    ...(process.platform === 'darwin'
+      ? { titleBarStyle: 'hiddenInset' as const, trafficLightPosition: { x: 16, y: 20 } }
+      : { autoHideMenuBar: true, icon: join(__dirname, '../../build/icon.png') }),
     backgroundColor: '#0f0f0f',
     webPreferences: {
       preload: join(__dirname, '../preload/index.cjs'),
@@ -228,11 +235,11 @@ function setupMenu(): void {
   const isDev = !!process.env.ELECTRON_RENDERER_URL
   const template: Electron.MenuItemConstructorOptions[] = [
     {
-      label: 'Opentube',
+      label: 'Thesyl',
       submenu: [
         { role: 'about' },
         { type: 'separator' },
-        { label: 'Settings…', accelerator: 'Cmd+,', click: () => navigate('/settings') },
+        { label: 'Settings…', accelerator: 'CmdOrCtrl+,', click: () => navigate('/settings') },
         { type: 'separator' },
         { role: 'hide' },
         { role: 'hideOthers' },
@@ -244,7 +251,7 @@ function setupMenu(): void {
     {
       label: 'File',
       submenu: [
-        { label: 'Open YouTube Link…', accelerator: 'Cmd+O', click: () => emit('navigate', '::open-link') },
+        { label: 'Open YouTube Link…', accelerator: 'CmdOrCtrl+O', click: () => emit('navigate', '::open-link') },
         { label: 'Import…', click: () => navigate('/settings#data') },
         { type: 'separator' },
         { role: 'close' }
@@ -254,8 +261,8 @@ function setupMenu(): void {
     {
       label: 'View',
       submenu: [
-        { label: 'Search', accelerator: 'Cmd+L', click: () => emit('navigate', '::focus-search') },
-        { label: 'Toggle Sidebar', accelerator: 'Cmd+\\', click: () => emit('navigate', '::toggle-sidebar') },
+        { label: 'Search', accelerator: 'CmdOrCtrl+L', click: () => emit('navigate', '::focus-search') },
+        { label: 'Toggle Sidebar', accelerator: 'CmdOrCtrl+\\', click: () => emit('navigate', '::toggle-sidebar') },
         { type: 'separator' },
         { role: 'resetZoom' },
         { role: 'zoomIn' },
@@ -268,14 +275,14 @@ function setupMenu(): void {
     {
       label: 'Go',
       submenu: [
-        { label: 'Back', accelerator: 'Cmd+[', click: () => emit('navigate', '::back') },
-        { label: 'Forward', accelerator: 'Cmd+]', click: () => emit('navigate', '::forward') },
+        { label: 'Back', accelerator: 'CmdOrCtrl+[', click: () => emit('navigate', '::back') },
+        { label: 'Forward', accelerator: 'CmdOrCtrl+]', click: () => emit('navigate', '::forward') },
         { type: 'separator' },
-        { label: 'Home', accelerator: 'Cmd+Shift+H', click: () => navigate('/') },
-        { label: 'Subscriptions', accelerator: 'Cmd+Shift+S', click: () => navigate('/feed/subscriptions') },
-        { label: 'History', accelerator: 'Cmd+Y', click: () => navigate('/feed/history') },
-        { label: 'Library', accelerator: 'Cmd+Shift+L', click: () => navigate('/feed/library') },
-        { label: 'Downloads', accelerator: 'Cmd+Shift+D', click: () => navigate('/feed/downloads') }
+        { label: 'Home', accelerator: 'CmdOrCtrl+Shift+H', click: () => navigate('/') },
+        { label: 'Subscriptions', accelerator: 'CmdOrCtrl+Shift+S', click: () => navigate('/feed/subscriptions') },
+        { label: 'History', accelerator: 'CmdOrCtrl+Y', click: () => navigate('/feed/history') },
+        { label: 'Library', accelerator: 'CmdOrCtrl+Shift+L', click: () => navigate('/feed/library') },
+        { label: 'Downloads', accelerator: 'CmdOrCtrl+Shift+D', click: () => navigate('/feed/downloads') }
       ]
     },
     { role: 'windowMenu' },
@@ -313,7 +320,7 @@ async function checkNewVideos(initial: boolean): Promise<void> {
       n.show()
     }
     if (fresh.length > 3) {
-      const n = new Notification({ title: 'Opentube', body: `${fresh.length - 3} more new videos from your subscriptions` })
+      const n = new Notification({ title: 'Thesyl', body: `${fresh.length - 3} more new videos from your subscriptions` })
       n.on('click', () => navigate('/feed/subscriptions'))
       n.show()
     }

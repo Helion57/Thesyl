@@ -1,5 +1,5 @@
 name: Bug report
-description: Something in Opentube isn't working
+description: Something in Thesyl isn't working
 labels: [bug]
 body:
   - type: markdown
@@ -21,16 +21,16 @@ body:
   - type: input
     id: version
     attributes:
-      label: Opentube version
+      label: Thesyl version
       description: Shown in Settings → About.
-      placeholder: "0.3.2"
+      placeholder: "0.4.0"
     validations:
       required: true
   - type: input
-    id: macos
+    id: os
     attributes:
-      label: macOS version
-      placeholder: "e.g. 15.2, Apple M2"
+      label: Operating system
+      placeholder: "e.g. macOS 15.2 (M2), Windows 11, Ubuntu 24.04"
   - type: textarea
     id: logs
     attributes:

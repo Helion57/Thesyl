@@ -118,8 +118,8 @@ onActivated(() => {
     <div v-if="!lib.subscriptions.length && chip === 'All' && !loading" class="welcome">
       <Icon name="subscriptions" :size="28" />
       <div>
-        <b>Make Opentube yours.</b>
-        Subscribe to channels or import your subscriptions from YouTube, FreeTube or NewPipe. Your home feed learns from what you watch, right here on your Mac.
+        <b>Make Thesyl yours.</b>
+        Subscribe to channels or import your subscriptions from YouTube, FreeTube or NewPipe. Your home feed learns from what you watch, right here on your computer.
       </div>
       <RouterLink to="/settings#data" class="btn">Import subscriptions</RouterLink>
     </div>

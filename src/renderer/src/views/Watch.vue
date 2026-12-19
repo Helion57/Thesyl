@@ -102,7 +102,7 @@ watch(
     relatedCont.value = det?.relatedContinuation
     ryd.value = null
     if (det) {
-      document.title = `${det.title} - Opentube`
+      document.title = `${det.title} - Thesyl`
       lib.loadProgress(det.related.filter((r) => r.type === 'video').map((r) => r.id))
       if (settings.s.ryd) {
         const id = det.id
@@ -119,7 +119,7 @@ watch(() => [route.query.v, route.query.list, route.query.local, route.query.t],
 onMounted(() => (player.watchSlot = true))
 onBeforeUnmount(() => {
   player.watchSlot = false
-  document.title = 'Opentube'
+  document.title = 'Thesyl'
 })
 
 function share(): void {

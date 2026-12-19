@@ -1,6 +1,6 @@
-appId: org.opentube.app
-productName: Opentube
-copyright: Copyright © 2026 Opentube contributors
+appId: app.thesyl.desktop
+productName: Thesyl
+copyright: Copyright © 2026 Thesyl contributors
 directories:
   buildResources: build
   output: dist
@@ -28,8 +28,8 @@ mac:
   extendInfo:
     NSMicrophoneUsageDescription: Not used.
 dmg:
-  title: Opentube ${version}
-  artifactName: Opentube-${version}-${arch}.dmg
+  title: Thesyl ${version}
+  artifactName: Thesyl-${version}-mac-${arch}.dmg
   contents:
     - x: 140
       y: 190
@@ -37,4 +37,25 @@ dmg:
       y: 190
       type: link
       path: /Applications
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  icon: build/icon.png
+  artifactName: Thesyl-${version}-windows-x64-setup.${ext}
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  perMachine: false
+linux:
+  category: AudioVideo
+  maintainer: Thesyl contributors
+  synopsis: A private YouTube client
+  target:
+    - target: AppImage
+      arch: [x64]
+    - target: deb
+      arch: [x64]
+  icon: build/icon.png
+  artifactName: Thesyl-${version}-linux-x64.${ext}
 npmRebuild: false

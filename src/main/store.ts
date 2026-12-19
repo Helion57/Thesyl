@@ -1,4 +1,4 @@
-// Local data, kept in one JSON file in ~/Library/Application Support/Opentube.
+// Local data, kept in one JSON file in the app's data folder.
 // Writes are debounced and atomic (write to a temp file, then rename).
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync, copyFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'

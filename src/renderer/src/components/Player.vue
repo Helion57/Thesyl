@@ -596,7 +596,7 @@ function setupMediaSession(): void {
     ms.metadata = new MediaMetadata({
       title: d.title,
       artist: d.channel.name,
-      album: 'Opentube',
+      album: 'Thesyl',
       artwork: [{ src: `https://i.ytimg.com/vi/${d.id}/hqdefault.jpg`, sizes: '480x360', type: 'image/jpeg' }]
     })
   }

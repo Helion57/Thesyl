@@ -12,14 +12,14 @@
 
   /* ---------- wordmark letters ---------- */
   const wm = $('#wordmark');
-  'Opentube'.split('').forEach((c, i) => {
+  'Thesyl'.split('').forEach((c, i) => {
     const o = document.createElement('span'); o.className = 'ch'; o.style.setProperty('--i', i);
     const s = document.createElement('span'); s.textContent = c; o.appendChild(s); wm.appendChild(o);
   });
 
   /* ---------- statement words ---------- */
   const st = $('#scrubText');
-  const hot = new Set(['quieter', 'private', 'taste', 'Mac,', 'before', 'way']);
+  const hot = new Set(['quieter', 'private', 'taste', 'computer,', 'before', 'way']);
   const words = st.textContent.trim().split(/\s+/);
   st.textContent = '';
   const wspans = words.map((w, i) => {
@@ -245,13 +245,23 @@
   const rio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); rio.unobserve(e.target); } }), { rootMargin: '0px 0px -10% 0px' });
   $$('.reveal').forEach(el => rio.observe(el));
 
+  /* ---------- install tabs ---------- */
+  const tabs = $$('.os-tab'), panels = $$('.os-panel');
+  const pick = os => { tabs.forEach(t => t.classList.toggle('on', t.dataset.os === os)); panels.forEach(p => { p.classList.toggle('on', p.dataset.os === os); if (p.dataset.os === os) p.classList.add('in'); }); };
+  tabs.forEach(t => t.addEventListener('click', () => pick(t.dataset.os)));
+  { const ua = navigator.userAgent; if (/Windows/i.test(ua)) pick('win'); else if (/Linux|X11/i.test(ua) && !/Android/i.test(ua)) pick('linux'); }
+
+  /* ---------- engine visuals ---------- */
+  const eio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('go'); } }), { threshold: .35 });
+  $$('.e-viz, .bt, .chips').forEach(el => eio.observe(el));
+
   /* ---------- mode toggle ---------- */
   const modeBtn = $('#mode');
-  const saved = (() => { try { return localStorage.getItem('opentube-theme'); } catch (e) { return null; } })();
+  const saved = (() => { try { return localStorage.getItem('thesyl-theme'); } catch (e) { return null; } })();
   if (saved) html.dataset.theme = saved;
   modeBtn.addEventListener('click', () => {
     const next = html.dataset.theme === 'light' ? 'dark' : 'light'; html.dataset.theme = next;
-    try { localStorage.setItem('opentube-theme', next); } catch (e) {}
+    try { localStorage.setItem('thesyl-theme', next); } catch (e) {}
     $('meta[name=theme-color]').content = next === 'light' ? '#f2eee8' : '#070707';
   });
 
@@ -283,15 +293,23 @@
 
   /* ---------- latest release ---------- */
   (async () => {
-    const REPO = 'Helion57/opentube', FALL = `https://github.com/${REPO}/releases/latest`;
+    const REPO = 'Helion57/thesyl', FALL = `https://github.com/${REPO}/releases/latest`;
     const btn = $('#dlBtn'), text = $('#dlText'), meta = $('#dlMeta');
     try {
       const r = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { headers: { Accept: 'application/vnd.github+json' } });
       if (!r.ok) throw new Error(r.status);
       const j = await r.json();
-      const a = (j.assets || []).find(x => /\.dmg$/i.test(x.name));
+      const assets = j.assets || [];
       const v = (j.tag_name || '').replace(/^v?/, 'v');
-      if (a) { btn.href = a.browser_download_url; text.textContent = 'Download for macOS'; meta.textContent = `${v} · ${(a.size / 1048576).toFixed(1)} MB · .dmg`; }
+      const find = { mac: /\.dmg$/i, win: /-setup\.exe$/i, linux: /\.AppImage$/i };
+      const label = { mac: 'Download for Mac', win: 'Download for Windows', linux: 'Download for Linux' };
+      const ua = navigator.userAgent, touch = /iPhone|iPad|iPod|Android/i.test(ua);
+      let os = /Windows/i.test(ua) ? 'win' : /Linux|X11/i.test(ua) && !touch ? 'linux' : 'mac';
+      const note = $('#dlNote');
+      $$('#dlOs a').forEach(l => { const a = assets.find(x => find[l.dataset.os].test(x.name)); l.href = a ? a.browser_download_url : (j.html_url || FALL); });
+      const a = assets.find(x => find[os].test(x.name)) || assets.find(x => find.mac.test(x.name));
+      if (touch) { btn.href = j.html_url || FALL; text.textContent = 'Get it on your computer'; meta.textContent = `Thesyl is a Mac, Windows and Linux app · ${v}`; if (note) note.textContent = 'Open this page on a computer to download. A phone app isn’t available.'; }
+      else if (a) { btn.href = a.browser_download_url; text.textContent = label[assets.some(x => find[os].test(x.name)) ? os : 'mac']; meta.textContent = `${v} · ${(a.size / 1048576).toFixed(0)} MB${os !== 'mac' ? ' · experimental' : ''}`; }
       else { btn.href = j.html_url || FALL; meta.textContent = `${v} · see the release`; }
       $('#heroVersion').textContent = `${v} · MIT licensed`;
       $$('[data-dl-link]').forEach(l => l.href = '#download');
@@ -301,13 +319,13 @@
   /* ---------- init ---------- */
   addEventListener('resize', () => { layout(); });
   layout();
-  const seen = (() => { try { return sessionStorage.getItem('opentube-intro'); } catch (e) { return null; } })();
+  const seen = (() => { try { return sessionStorage.getItem('thesyl-intro'); } catch (e) { return null; } })();
   const start = () => requestAnimationFrame(frame);
   if (reduce || seen) { html.classList.add('ready'); sizeParticles(); start(); }
   else {
     // one-time intro: dots are drawn into the badge, then the wordmark rises out of it
     introActive = true; introT0 = performance.now(); sizeParticles(); start();
-    try { sessionStorage.setItem('opentube-intro', '1'); } catch (e) {}
+    try { sessionStorage.setItem('thesyl-intro', '1'); } catch (e) {}
     const done = () => { html.classList.add('ready'); };
     const t = setTimeout(done, 1350);
     const skip = () => { introSkip = true; introT0 = performance.now(); clearTimeout(t); done();
