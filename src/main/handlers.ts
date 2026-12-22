@@ -4,8 +4,9 @@ import { existsSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import type { OpentubeApi, OpentubeEvents } from '@shared/api'
-import type { DownloadEntry, HealthResult, StreamSource, VideoDetails, VideoItem } from '@shared/types'
-import { buildRecommendations, interestQueries, topInterests } from './recs'
+import type { DownloadEntry, FeedItem, HealthResult, StreamSource, VideoDetails, VideoItem } from '@shared/types'
+import { noteImpressions, seenPenalty, topInterests } from './recs'
+import { createHomeFeed } from './feed'
 import * as Y from './youtube/api'
 import { BUILTIN_SOURCES, configureStreams, onlySource, resolveStream } from './youtube/streams'
 import { configureClient, resetClient, yt } from './youtube/client'
@@ -114,30 +115,28 @@ export function createHandlers(emit: Emit): OpentubeApi {
   }
 
   // ---- recommendations
-  let interestBusy = false
-  const refreshInterests = async (): Promise<void> => {
-    if (interestBusy) return
-    const queries = interestQueries(store.data)
-    if (!queries.length) return
-    interestBusy = true
-    try {
-      for (const q of queries) {
-        store.data.interestRuns[q] = Date.now()
-        const r = await Y.search(q, { type: 'video' })
-        const vids = r.items.filter((i): i is VideoItem => i.type === 'video' && !i.isShort && !i.isLive).slice(0, 12)
-        store.data.interestPool = [...vids.map((video) => ({ video: slimVideo(video), query: q, at: Date.now() })), ...store.data.interestPool.filter((x) => x.query !== q)].slice(0, 160)
-        store.save()
-        await new Promise((res) => setTimeout(res, 1500))
-      }
-    } catch (e) {
-      log.warn('interest search failed', e)
-    } finally {
-      interestBusy = false
-    }
-  }
-  const recommended = async (): Promise<VideoItem[]> => {
-    setTimeout(() => void refreshInterests(), 4000) // never blocks the page, and at most two searches per 12 h per topic
-    return buildRecommendations(store.data, [], { isBlocked }).map((v) => v)
+  let subsRefresh: Promise<unknown> | null = null
+  const homeFeed = createHomeFeed({
+    related: async (id) => (await cachedVideo(id)).related.filter((i): i is VideoItem => i.type === 'video'),
+    search: async (q, recentOnly) =>
+      (await Y.search(q, { type: 'video', ...(recentOnly ? { uploadDate: 'month' as const } : {}) })).items.filter((i): i is VideoItem => i.type === 'video'),
+    refreshSubscriptions: async () => {
+      if (!store.data.subscriptions.length) return
+      subsRefresh ??= h.subscriptionFeed(false).finally(() => (subsRefresh = null))
+      await subsRefresh
+    },
+    isBlocked
+  })
+  /** Topic chips: things you haven't been shown yet come first, in a slightly different order each time. */
+  const freshOrder = (items: FeedItem[]): FeedItem[] => {
+    const now = Date.now()
+    const out = items
+      .map((i, n) => ({ i, k: seenPenalty(store.data.impressions, i.id, now) * (1 - n / (items.length * 2)) + Math.random() * 0.3 }))
+      .sort((a, b) => b.k - a.k)
+      .map((x) => x.i)
+    noteImpressions(store.data.impressions, out.slice(0, 12).map((i) => i.id), now)
+    store.save()
+    return out
   }
 
   const h: OpentubeApi = {
@@ -160,7 +159,10 @@ export function createHandlers(emit: Emit): OpentubeApi {
     playlist: (id) => Y.playlist(id),
     playlistContinuation: (t) => Y.playlistContinuation(t),
     resolveUrl: (u) => Y.resolveUrl(u),
-    explore: (c) => Y.explore(c),
+    explore: async (c) => {
+      const page = await Y.explore(c)
+      return { ...page, items: freshOrder(page.items) }
+    },
     home: () => Y.home(),
     shortsInfo: (id) => cachedVideo(id),
 
@@ -177,12 +179,7 @@ export function createHandlers(emit: Emit): OpentubeApi {
       return { items: cache.items, errors, updatedAt: cache.updatedAt }
     },
 
-    recommended,
-    homeSnapshot: async () => store.data.homeCache.items,
-    saveHomeSnapshot: async (items) => {
-      store.data.homeCache = { items: items.slice(0, 60).map(slimVideo), at: Date.now() }
-      store.save()
-    },
+    homeFeed: (reset) => homeFeed(reset),
     prefetch: async (id, opts) => {
       // Cheap and polite: details always, the stream only when asked, one at a time.
       await cachedVideo(id).catch(() => undefined)
@@ -212,8 +209,7 @@ export function createHandlers(emit: Emit): OpentubeApi {
     resetRecommendations: async () => {
       store.data.feedback = { videos: {}, lessChannels: {}, badTitles: [] }
       store.data.interestPool = []
-      store.data.interestRuns = {}
-      store.data.homeCache = { items: [], at: 0 }
+      store.data.impressions = {}
       store.save()
     },
 
@@ -316,6 +312,7 @@ export function createHandlers(emit: Emit): OpentubeApi {
     clearHistory: async () => {
       store.data.history = []
       store.data.recPool = []
+      store.data.impressions = {}
       store.save()
     },
     progressFor: async (ids) => store.progressFor(ids),
@@ -394,6 +391,8 @@ export function createHandlers(emit: Emit): OpentubeApi {
       store.data.savedPlaylists = []
       store.data.searchHistory = []
       store.data.recPool = []
+      store.data.interestPool = []
+      store.data.impressions = {}
       store.data.feedCache = { items: [], updatedAt: 0, seenIds: [] }
       store.saveNow()
       rmSync(join(dir, 'yt-cache'), { recursive: true, force: true })

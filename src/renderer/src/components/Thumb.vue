@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onDeactivated, ref } from 'vue'
 import type { VideoItem } from '@shared/types'
 import Icon from './Icon.vue'
 import { useLibrary } from '@/stores/library'
@@ -48,10 +48,14 @@ function enter(): void {
     })
   }, 600)
 }
-function leave(): void {
+/** A press must not start a preview, but must not tear one down either: see the .pv styles. */
+function cancelPending(): void {
   if (intentTimer) clearTimeout(intentTimer)
   if (previewTimer) clearTimeout(previewTimer)
   intentTimer = previewTimer = null
+}
+function leave(): void {
+  cancelPending()
   if (pvOn.value) {
     stopPreview()
     pvOn.value = false
@@ -60,6 +64,8 @@ function leave(): void {
   }
 }
 onBeforeUnmount(leave)
+// Kept-alive pages (Home, Search...) are deactivated rather than unmounted when you open a video.
+onDeactivated(leave)
 
 const progress = computed(() => lib.progress[props.video.id] ?? 0)
 const src = computed(() => {
@@ -88,7 +94,7 @@ function later(e: MouseEvent): void {
 </script>
 
 <template>
-  <div class="thumb" :class="{ vertical, previewing: pvState === 'playing', loading: pvState === 'loading' }" :style="{ borderRadius: radius + 'px' }" @mouseenter="enter" @mouseleave="leave" @wheel.passive="leave" @mousedown="leave">
+  <div class="thumb" :class="{ vertical, previewing: pvState === 'playing', loading: pvState === 'loading' }" :style="{ borderRadius: radius + 'px' }" @mouseenter="enter" @mouseleave="leave" @wheel.passive="leave" @mousedown="cancelPending" @click="leave">
     <img :src="src" loading="lazy" decoding="async" alt="" @error="failed = true" />
     <video v-if="pvOn" ref="pv" class="pv" playsinline disablepictureinpicture />
     <div v-if="pvState === 'playing'" class="pv-tag" aria-hidden="true"><i /><i /><i /><span>Preview</span></div>
@@ -179,6 +185,13 @@ img {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+/* Preview layers never take the pointer. If the element you press on is removed before you let
+   go, the browser drops the click and the video never opens. */
+.pv,
+.pv-tag,
+.pv-bar {
+  pointer-events: none;
 }
 .pv {
   position: absolute;

@@ -23,9 +23,14 @@ const lib = useLibrary()
 const ui = useUi()
 const { cols, el } = useColumns(props.minWidth)
 const sentinel = ref<HTMLElement | null>(null)
-useInfinite(sentinel, () => {
-  if (props.hasMore && !props.loading) emit('more')
-})
+useInfinite(
+  sentinel,
+  () => {
+    if (props.hasMore && !props.loading) emit('more')
+  },
+  '1200px',
+  () => props.loading
+)
 
 const blocked = computed(() => new Set(settings.s.blockedChannels.map((b) => b.id)))
 const visible = computed(() =>

@@ -58,13 +58,6 @@ const meta = computed(() => [viewsText(props.video.views), published(props.video
 .thumb-link {
   display: block;
 }
-.thumb-link {
-  transition: transform 90ms ease, opacity 90ms ease;
-}
-.thumb-link:active {
-  transform: scale(0.975);
-  opacity: 0.85;
-}
 .thumb-link:hover :deep(img) {
   filter: brightness(1.05);
 }

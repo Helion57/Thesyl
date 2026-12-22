@@ -46,10 +46,8 @@ export interface OpentubeApi {
   explore(category: string): Promise<Page>
   home(): Promise<Page>
   subscriptionFeed(force?: boolean): Promise<{ items: VideoItem[]; errors: string[]; updatedAt: number }>
-  recommended(): Promise<VideoItem[]>
-  /** Last Home feed, so the page can paint instantly while it refreshes. */
-  homeSnapshot(): Promise<VideoItem[]>
-  saveHomeSnapshot(items: VideoItem[]): Promise<void>
+  /** A page of the endless Home feed. `reset` starts over with things not shown lately. */
+  homeFeed(reset: boolean): Promise<{ items: VideoItem[]; hasMore: boolean }>
   /** Warm the caches for a video the user is likely to open. */
   prefetch(id: string, opts?: { stream?: boolean }): Promise<void>
   /** Teach the local recommender: hide a video, or see less of a channel. Undo reverses it. */

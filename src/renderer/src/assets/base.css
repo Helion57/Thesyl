@@ -480,17 +480,24 @@ video::cue {
 .grid > :nth-child(n + 9),
 .related > :nth-child(n + 9) { animation-delay: 320ms; }
 
-/* cards react to the pointer */
-.card .thumb-link {
+/* Cards react to the pointer. Only the picture moves: if the link itself shrank or lifted, its edge
+   would slide out from under the pointer mid-press and the click would be lost. */
+.card .thumb-link .thumb {
   transition: transform 0.35s var(--spring), filter 0.25s;
 }
-.card:hover .thumb-link {
+.card:hover .thumb-link .thumb {
   transform: translateY(-3px) scale(1.015);
   filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.35));
 }
-.card:active .thumb-link {
+.card:active .thumb-link .thumb {
   transform: scale(0.985);
   transition-duration: 0.12s;
+}
+
+/* A press that wobbles a few pixels is still a click, not the start of dragging the link away. */
+a,
+a img {
+  -webkit-user-drag: none;
 }
 
 /* everything pressable gives a little */

@@ -1,7 +1,7 @@
 {
   "name": "thesyl",
   "productName": "Thesyl",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "A private YouTube client for Mac, Windows and Linux. No account, no tracking.",
   "main": "./out/main/index.js",
   "author": "Thesyl contributors",

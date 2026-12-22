@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { buildRecommendations, topInterests, tokens } from '../src/main/recs.ts'
+import { buildRecommendations, composeHomePage, noteImpressions, topInterests, tokens } from '../src/main/recs.ts'
 
 const NOW = Date.UTC(2026, 11, 18)
 let n = 0
@@ -11,9 +11,9 @@ const vid = (title: string, ch: string, extra: Record<string, unknown> = {}) => 
 const empty = () => ({
   version: 1, settings: {} as any, subscriptions: [] as any[], history: [] as any[],
   playlists: [{ id: 'WL', videos: [] }, { id: 'LL', videos: [] }] as any[], savedPlaylists: [], searchHistory: [] as string[],
-  recPool: [] as any[], downloads: [], feedCache: { items: [], updatedAt: 0, seenIds: [] }, homeCache: { items: [], at: 0 },
+  recPool: [] as any[], downloads: [], feedCache: { items: [], updatedAt: 0, seenIds: [] }, impressions: {} as Record<string, [number, number]>,
   feedback: { videos: {} as Record<string, number>, lessChannels: {} as Record<string, any>, badTitles: [] as string[] },
-  interestPool: [] as any[], interestRuns: {}
+  interestPool: [] as any[]
 })
 const seeded = (() => { let x = 7; return () => (x = (x * 16807) % 2147483647) / 2147483647 })()
 const watch = (d: any, v: any, frac = 1, daysAgo = 1) => d.history.unshift({ video: v, watchedAt: NOW - daysAgo * 86400000, progressSec: v.durationSec * frac })
@@ -98,4 +98,28 @@ test('topInterests surfaces the strongest topics', () => {
   const d = empty()
   for (let i = 0; i < 6; i++) watch(d, vid(`Blender geometry nodes tutorial ${i}`, 'BL'), 1, i + 1)
   assert.ok(topInterests(d as any, 3).some((t) => t.includes('blender') || t.includes('geometry')))
+})
+
+test('each refresh shows videos the last one did not', () => {
+  const d = empty()
+  for (let i = 0; i < 80; i++) pool(d, vid(`topic${i} unique${i} subject${i}`, `ch${i % 20}`))
+  const page = (hold: Set<string>) => composeHomePage(d as any, new Set(), hold, { now: NOW, rnd: seeded, size: 24 }).map((v) => v.id)
+  const first = page(new Set())
+  noteImpressions(d.impressions, first, NOW)
+  const second = page(new Set(first))
+  assert.equal(first.length, 24)
+  assert.equal(second.length, 24)
+  assert.equal(second.filter((id) => first.includes(id)).length, 0)
+})
+
+test('home weaves in subscription uploads and drops short adverts', () => {
+  const d = empty()
+  for (let i = 0; i < 40; i++) pool(d, vid(`alpha${i} beta${i} gamma${i}`, `ch${i}`))
+  const ad = vid('buy this thing now please', 'brand', { durationSec: 30 })
+  pool(d, ad)
+  d.subscriptions.push({ id: 'mine', name: 'mine' })
+  ;(d.feedCache.items as any[]).push(vid('my channel new upload', 'mine', { publishedAt: NOW - 86400000 }))
+  const out = composeHomePage(d as any, new Set(), new Set(), { now: NOW, rnd: seeded, size: 24 })
+  assert.equal(out[0].channel?.id, 'mine')
+  assert.ok(!out.some((v) => v.id === ad.id))
 })

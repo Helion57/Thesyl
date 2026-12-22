@@ -1,3 +1,4 @@
+import { ref } from 'vue'
 import { createRouter, createWebHashHistory } from 'vue-router'
 
 export const router = createRouter({
@@ -21,10 +22,15 @@ export const router = createRouter({
   ]
 })
 
+/** Ticks every time you go to Home on purpose (not with Back), even if you are already on it. */
+export const homeVisits = ref(0)
+
 // Scroll memory for the main scroll container: restore on back/forward.
 const positions = new Map<string, number>()
 let popped = false
-window.addEventListener('popstate', () => (popped = true))
+// Ask the router's own history, which tells us before it navigates. A second `popstate` listener on the
+// window runs after the navigation has already finished, so Back looked like a fresh visit.
+router.options.history.listen(() => (popped = true))
 
 export function scroller(): HTMLElement | null {
   return document.getElementById('main-scroll')
@@ -36,6 +42,7 @@ router.beforeEach((_to, from) => {
 })
 
 router.afterEach((to) => {
+  if (to.name === 'home' && !popped) homeVisits.value++
   const restore = popped ? (positions.get(to.fullPath) ?? 0) : 0
   popped = false
   const apply = (tries: number): void => {

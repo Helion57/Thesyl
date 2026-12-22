@@ -35,13 +35,12 @@ export interface Data {
   downloads: DownloadEntry[]
   /** cached subscription feed */
   feedCache: { items: VideoItem[]; updatedAt: number; seenIds: string[] }
-  /** last Home feed, painted instantly on launch */
-  homeCache: { items: VideoItem[]; at: number }
+  /** what Home has already shown: id -> [times, last time]; keeps each refresh new */
+  impressions: Record<string, [number, number]>
   /** explicit "not interested" / "show less" signals for the local recommender */
   feedback: { videos: Record<string, number>; lessChannels: Record<string, { name: string; at: number }>; badTitles: string[] }
   /** results of searches the recommender ran for your top interests */
   interestPool: { video: VideoItem; query: string; at: number }[]
-  interestRuns: Record<string, number>
 }
 
 export const WATCH_LATER = 'WL'
@@ -63,10 +62,9 @@ function emptyData(): Data {
     recPool: [],
     downloads: [],
     feedCache: { items: [], updatedAt: 0, seenIds: [] },
-    homeCache: { items: [], at: 0 },
+    impressions: {},
     feedback: { videos: {}, lessChannels: {}, badTitles: [] },
-    interestPool: [],
-    interestRuns: {}
+    interestPool: []
   }
 }
 
@@ -97,7 +95,6 @@ class Store {
           sponsorCategories: { ...DEFAULT_SETTINGS.sponsorCategories, ...(raw.settings?.sponsorCategories ?? {}) }
         },
         feedCache: { ...base.feedCache, ...(raw.feedCache ?? {}) },
-        homeCache: { ...base.homeCache, ...(raw.homeCache ?? {}) },
         feedback: { ...base.feedback, ...(raw.feedback ?? {}) }
       }
       for (const special of base.playlists) {

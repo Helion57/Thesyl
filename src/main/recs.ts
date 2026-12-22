@@ -155,7 +155,46 @@ export interface RecOptions {
   rnd?: () => number
   limit?: number
   isBlocked?: (v: VideoItem) => boolean
+  /** ids to leave out entirely (already on screen, or just shown) */
+  exclude?: Set<string>
 }
+
+/** How often each video was already put in front of you: id -> [times, last time]. */
+export type Impressions = Record<string, [number, number]>
+
+/** Shown-but-not-opened videos sink, and recover as the days pass. Returns a 0..1 multiplier. */
+export function seenPenalty(imp: Impressions, id: string, now: number): number {
+  const hit = imp[id]
+  if (!hit) return 1
+  return 1 / (1 + 1.5 * hit[0] * Math.pow(0.5, (now - hit[1]) / (2 * DAY)))
+}
+
+export function noteImpressions(imp: Impressions, ids: string[], now: number, cap = 4000): void {
+  for (const id of ids) {
+    const hit = imp[id]
+    const faded = hit ? hit[0] * Math.pow(0.5, (now - hit[1]) / (2 * DAY)) : 0
+    imp[id] = [Math.round((faded + 1) * 100) / 100, now]
+  }
+  const keys = Object.keys(imp)
+  if (keys.length > cap) for (const k of keys.sort((a, b) => imp[a][1] - imp[b][1]).slice(0, keys.length - cap)) delete imp[k]
+}
+
+function viewCount(text: string | undefined): number {
+  const m = text?.replace(/,/g, '').match(/([\d.]+)\s*([KMB])?/i)
+  if (!m) return 0
+  return parseFloat(m[1]) * ({ k: 1e3, m: 1e6, b: 1e9 }[(m[2] ?? '').toLowerCase() as 'k'] ?? 1)
+}
+
+/** Two uploads of the same thing: most of their words are shared. */
+function nearSame(a: Set<string>, b: Set<string>): boolean {
+  if (a.size < 3 || b.size < 3) return false
+  let both = 0
+  for (const t of a) if (b.has(t)) both++
+  return both / (a.size + b.size - both) > 0.7
+}
+
+// numbers count here, so parts 1 and 2 of a series stay two videos
+const words = (title: string): Set<string> => new Set(title.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean))
 
 export function buildRecommendations(data: Data, extra: VideoItem[] = [], opts: RecOptions = {}): VideoItem[] {
   const now = opts.now ?? Date.now()
@@ -189,7 +228,10 @@ export function buildRecommendations(data: Data, extra: VideoItem[] = [], opts: 
   const scored: Scored[] = []
   for (const v of cands.values()) {
     if (profile.watched.has(v.id) || fb.videos[v.id] || opts.isBlocked?.(v) || v.isLive || v.isUpcoming) continue
+    if (opts.exclude?.has(v.id)) continue
     const chId = v.channel?.id
+    // adverts and clips under a minute, unless from someone you follow
+    if (!v.isShort && v.durationSec && v.durationSec < 61 && !(chId && subs.has(chId))) continue
     const chan = Math.max(0, (chId && profile.channel.get(chId)) || 0)
     const topic = topicScore(v.title, profile)
     const sup = 1 - Math.exp(-(support.get(v.id) ?? 0))
@@ -200,7 +242,10 @@ export function buildRecommendations(data: Data, extra: VideoItem[] = [], opts: 
     let bad = 0
     for (const k of new Set(tokens(v.title))) bad += badTok.get(k) ?? 0
     s -= Math.min(0.35, bad * 0.06)
-    s += rnd() * 0.04 // break ties differently each visit
+    // a mild nudge for videos other people found worth watching
+    s += 0.05 * Math.min(1, Math.log10(viewCount(v.views) + 1) / 7)
+    s += rnd() * 0.12 // a different order on every visit
+    s *= seenPenalty(data.impressions ?? {}, v.id, now)
     scored.push({ v, s, chan, topic, sup })
   }
 
@@ -220,9 +265,13 @@ export function buildRecommendations(data: Data, extra: VideoItem[] = [], opts: 
   const picked: VideoItem[] = []
   const used = new Set<string>()
   const perChannel = new Map<string, number>()
+  const titles: Set<string>[] = []
   const take = (x: Scored): void => {
-    picked.push(x.v)
     used.add(x.v.id)
+    const w = words(x.v.title)
+    if (titles.some((t) => nearSame(t, w))) return
+    titles.push(w)
+    picked.push(x.v)
     const c = x.v.channel?.id
     if (c) perChannel.set(c, (perChannel.get(c) ?? 0) + 1)
   }
@@ -249,9 +298,54 @@ export function buildRecommendations(data: Data, extra: VideoItem[] = [], opts: 
   return picked
 }
 
-/** Searches worth running to find more of what you like. */
-export function interestQueries(data: Data, now = Date.now()): string[] {
-  return topInterests(data, 6)
-    .filter((q) => now - (data.interestRuns[q] ?? 0) > 12 * 3600_000)
-    .slice(0, 2)
+/**
+ * One page of the home feed: mostly recommendations, with fresh uploads from your subscriptions
+ * woven in every third slot. `served` is what is already on the page; `recent` is what was shown in
+ * the last few hours, held back so that a refresh really is new.
+ */
+export function composeHomePage(
+  data: Data,
+  served: Set<string>,
+  recent: Set<string>,
+  opts: { now?: number; rnd?: () => number; size?: number; isBlocked?: (v: VideoItem) => boolean } = {}
+): VideoItem[] {
+  const now = opts.now ?? Date.now()
+  const size = opts.size ?? 24
+  const imp = data.impressions ?? {}
+  const watched = new Set(data.history.map((h) => h.video.id))
+  const exclude = new Set([...served, ...recent])
+  const subs = data.feedCache.items
+    .filter(
+      (v) =>
+        !v.isShort && !v.isLive && !v.isUpcoming && (ageDays(v, now) ?? 99) < 14 &&
+        !exclude.has(v.id) && !watched.has(v.id) && !data.feedback.videos[v.id] && !opts.isBlocked?.(v)
+    )
+    .map((v) => ({ v, k: seenPenalty(imp, v.id, now) * Math.exp(-(ageDays(v, now) ?? 14) / 7) }))
+    .sort((a, b) => b.k - a.k)
+    .map((x) => x.v)
+  const perChannel = new Map<string, number>()
+  const fromSubs = subs
+    .filter((v) => {
+      const c = v.channel?.id ?? ''
+      perChannel.set(c, (perChannel.get(c) ?? 0) + 1)
+      return (perChannel.get(c) ?? 0) <= 2
+    })
+    .slice(0, Math.floor(size / 3))
+  for (const v of fromSubs) exclude.add(v.id)
+  const recs = buildRecommendations(data, [], { now, rnd: opts.rnd, limit: size * 3, isBlocked: opts.isBlocked, exclude })
+  const out: VideoItem[] = []
+  let shorts = 0
+  let long = 0
+  let r = 0
+  let s = 0
+  while (long < size && (r < recs.length || s < fromSubs.length)) {
+    const v = (long % 3 === 0 && s < fromSubs.length) || r >= recs.length ? fromSubs[s++] : recs[r++]
+    if (v.isShort) {
+      if (shorts++ < 8) out.push(v)
+      continue
+    }
+    out.push(v)
+    long++
+  }
+  return out
 }
